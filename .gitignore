@@ -1,0 +1,44 @@
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.venv*/
+venv/
+env/
+uv.lock
+
+# Raw & Processed Datasets / Model Weights / Checkpoints / Outputs
+data/
+outputs/
+lora/
+checkpoints/
+merged_model/
+*.jsonl
+*.npy
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.zip
+*.tar.gz
+*.log
+
+# Local / Exploratory / Test Scripts (excluded from main synthesis & training repo)
+demo_generate_qa.py
+vllm_generate_20qa.py
+vllm_generate_100qa.py
+run_vllm_20qa.sh
+run_vllm_100qa.sh
+rag/run_contextual.sh
+synth/run_synth_pilot.sh
+synth/run_expand_15sutras_pipeline.sh
+train/run_when_model_ready.sh
+utils/sync_telemetry.py
+eval/
+web/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store

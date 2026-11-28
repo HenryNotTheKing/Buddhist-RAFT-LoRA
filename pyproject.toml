@@ -1,0 +1,29 @@
+[project]
+name = "buddhist-raft-lora"
+version = "0.1.0"
+description = "CBETA 15-Sutra Hybrid RAG + RAFT Data Synthesis & DeepSeek-V2-Lite MoE LoRA Fine-Tuning"
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    "numpy>=1.26.0",
+    "opencc-python-reimplemented>=0.1.7",
+    "jieba>=0.42.1",
+    "rank-bm25>=0.2.2",
+    "torch>=2.4.0",
+    "transformers>=4.46.0",
+    "accelerate>=1.0.0",
+    "safetensors>=0.4.5",
+]
+
+[project.optional-dependencies]
+train = [
+    "ms-swift>=3.0.0",
+    "peft>=0.14.0",
+    "tensorboard>=2.16.0",
+]
+vllm = [
+    "vllm>=0.8.0",
+]
+
+[tool.uv]
+package = false
