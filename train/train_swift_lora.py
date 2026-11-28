@@ -267,6 +267,8 @@ def build_swift_lora_model(model_path: str, r: int = 16, alpha: int = 32) -> Any
         device_map="auto",
         attn_implementation="sdpa",
     )
+    # 清空 transformers 5.x 的专家融合转换映射，避免 PEFT load_adapter 重复调用 WeightConverter 报错
+    model._checkpoint_conversion_mapping = {}
     model.config.use_cache = False
     linear_full_names = [
         name
