@@ -123,7 +123,7 @@ class PadCollator:
 
 
 @torch.no_grad()
-def evaluate_subset_loss(model: Any, dataset: Dataset, collator: PadCollator, batch_size: int = 2) -> float:
+def evaluate_subset_loss(model: Any, dataset: Dataset, collator: PadCollator, batch_size: int = 1) -> float:
     if len(dataset) == 0:
         return float("nan")
     was_training = model.training
@@ -275,14 +275,28 @@ def build_swift_lora_model(model_path: str, r: int = 16, alpha: int = 32) -> Any
         and "lm_head" not in name
         and not name.endswith(".mlp.gate")
     ]
-    lora_cfg = LoraConfig(
-        r=r,
-        lora_alpha=alpha,
-        lora_dropout=0.0,  # 兼容 DeepSeekMoE 融合专家 ParamWrapper
-        target_modules=linear_full_names,
-        target_parameters=["mlp.experts.gate_up_proj", "mlp.experts.down_proj"],
-        task_type="CAUSAL_LM",
+    total_vram_gib = 0.0
+    if torch.cuda.is_available():
+        total_vram_gib = sum(
+            torch.cuda.get_device_properties(i).total_memory for i in range(torch.cuda.device_count())
+        ) / (1024**3)
+    use_routed_experts = total_vram_gib >= 50.0
+    target_params = ["mlp.experts.gate_up_proj", "mlp.experts.down_proj"] if use_routed_experts else []
+    print(
+        f"[lora] total_visible_vram={total_vram_gib:.1f}GiB -> routed_experts_lora={use_routed_experts}",
+        flush=True,
     )
+
+    lora_kwargs: Dict[str, Any] = {
+        "r": r,
+        "lora_alpha": alpha,
+        "lora_dropout": 0.0,
+        "target_modules": linear_full_names,
+        "task_type": "CAUSAL_LM",
+    }
+    if target_params:
+        lora_kwargs["target_parameters"] = target_params
+    lora_cfg = LoraConfig(**lora_kwargs)
     model = Swift.prepare_model(model, lora_cfg)
     model.enable_input_require_grads()
     model.print_trainable_parameters()
@@ -359,7 +373,7 @@ def main() -> None:
                 output_dir=str(args.output_dir),
                 num_train_epochs=args.epochs,
                 per_device_train_batch_size=args.per_device_batch_size,
-                per_device_eval_batch_size=2,
+                per_device_eval_batch_size=1,
                 gradient_accumulation_steps=args.grad_accum,
                 learning_rate=args.lr,
                 lr_scheduler_type="cosine",
