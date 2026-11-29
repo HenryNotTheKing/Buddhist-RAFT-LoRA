@@ -38,6 +38,9 @@ utils/sync_telemetry.py
 eval/
 web/
 
+# Internal walkthroughs may contain private server paths
+walkthrough_*.md
+
 # IDE & OS
 .vscode/
 .idea/
